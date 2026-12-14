@@ -3,8 +3,9 @@ import { getActiveVariant, getDeviceId } from '../utils/abVariant';
 import { UsersInfoForm } from './checkout/UsersForm';
 import { OrderDetailsTable } from './checkout/DetailsTable';
 import { DonationBox } from './checkout/DonationBox';
-import { mainDonation } from '../assets/copy/donations';
-import { SERVICE_FEE } from '../config/constants';
+import { mainDonation, endofyearDonation } from '../assets/copy/donations';
+import { SERVICE_FEE, TIP_ENABLED } from '../config/constants';
+import { isValidAmount } from '../utils/validation';
 import { loadSavedCustomerInfo, hasSavedCustomerInfo, saveCustomerInfo, clearCustomerInfo, getNameProblem, normalizeName } from '../utils/customerInfo';
 
 export default function MobileCheckoutSheet({ show, onClose, productsList, handleDeleteCart, handleConfirmation, handleError, updateCheckoutResponse }) {
@@ -12,6 +13,7 @@ export default function MobileCheckoutSheet({ show, onClose, productsList, handl
   const [showMissingInfo, setShowMissingInfo] = useState(false);
   const [orderSubtotal, updateSubtotal] = useState(0.00);
   const [selectedDonations, updateSelectedDonation] = useState(0.00);
+  const [selectedTip, updateSelectedTip] = useState(0.00);
   // Stays checked once the customer opted in (their info is already saved)
   const [saveInfo, setSaveInfo] = useState(hasSavedCustomerInfo);
   const [customerInfo, updatecustomerInfo] = useState(loadSavedCustomerInfo);
@@ -32,7 +34,7 @@ export default function MobileCheckoutSheet({ show, onClose, productsList, handl
     updateSubtotal(newSubtotal);
   }, [productsList]);
 
-  const orderTotal = orderSubtotal + SERVICE_FEE + selectedDonations;
+  const orderTotal = orderSubtotal + SERVICE_FEE + selectedDonations + selectedTip;
 
   function submitOrder() {
     const api = import.meta.env.VITE_API;
@@ -53,6 +55,7 @@ export default function MobileCheckoutSheet({ show, onClose, productsList, handl
         phone: customerInfo.phone,
         additionalEmails: (customerInfo.additionalEmails || []).filter(Boolean),
         donation: selectedDonations,
+        ...(TIP_ENABLED && { tip: selectedTip }),
         products: productsList.filter(item => item.product_quantity !== 0),
         comments: comment,
         variant: getActiveVariant() ?? 'unknown',
@@ -101,7 +104,8 @@ export default function MobileCheckoutSheet({ show, onClose, productsList, handl
       getNameProblem(customerInfo) === null &&
       (!needsReentry || overwriteSaved !== null) &&
       orderSubtotal > 0.0 &&
-      selectedDonations <= 500 &&
+      isValidAmount(selectedDonations, mainDonation.upperBound) &&
+      (!TIP_ENABLED || isValidAmount(selectedTip, endofyearDonation.upperBound)) &&
       additionalEmailsAllValid
     ) {
       submitOrder();
@@ -143,11 +147,20 @@ export default function MobileCheckoutSheet({ show, onClose, productsList, handl
                 updateSelectedDonation={updateSelectedDonation}
                 donationProps={mainDonation}
               />
+              {TIP_ENABLED && (
+                <DonationBox
+                  selectedDonation={selectedTip}
+                  updateSelectedDonation={updateSelectedTip}
+                  donationProps={endofyearDonation}
+                  otherId="tip-other"
+                />
+              )}
               <OrderDetailsTable
                 orderDetails={[
                   { label: "Subtotal", value: orderSubtotal },
                   { label: "Service fee", value: SERVICE_FEE },
                   { label: "Donation", value: selectedDonations },
+                  ...(TIP_ENABLED ? [{ label: "Tip", value: selectedTip }] : []),
                   { label: "Total", value: orderTotal },
                 ]}
               />

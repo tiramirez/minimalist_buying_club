@@ -2,7 +2,7 @@ import { useState, useMemo } from "react"
 import { isNumeric } from '../../utils/validation';
 
 export function DonationBox(props) {
-    const { selectedDonation, updateSelectedDonation, donationProps } = props
+    const { selectedDonation, updateSelectedDonation, donationProps, otherId = "donation-other" } = props
     const [customDonation, updateCustomDonation] = useState(0.0);
     const [isCustomDonation, setIsCustomDonation] = useState(false)
     const [isValidCustomDonation, updateIsValidCustomDonation] = useState(true);
@@ -49,7 +49,7 @@ export function DonationBox(props) {
                     >{item.label}</button>
                 )}
                 <button
-                    id="donation-other"
+                    id={otherId}
                     className={(isCustomDonation ? "ring bg-brand-rose-light ring-brand-rose" : "bg-gray-200 hover:bg-gray-300") + " text-gray-700 md:py-1 px-4 rounded cursor-pointer"}
                     onClick={handleClickOther}
                 >Other</button>
@@ -62,7 +62,7 @@ export function DonationBox(props) {
                 />
             </div>
             {isCustomDonation && !isValidCustomDonation && !!customDonation ? <p className="font-bold text-red-500">You have to use a valid amount.</p> : <></>}
-            {isCustomDonation && isValidCustomDonation && customDonation > DonationUpperBound ? <p className="font-bold text-red-500">`You can donate up to ${DonationUpperBound}`</p> : <></>}
+            {isCustomDonation && isValidCustomDonation && customDonation > DonationUpperBound ? <p className="font-bold text-red-500">{`The maximum amount is $${DonationUpperBound}`}</p> : <></>}
         </div>
     )
 }
