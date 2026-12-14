@@ -127,11 +127,6 @@ function Checkout({ show, updateShow, productsList, handleDeleteCart, onCloseBut
       ) : (
         <div>
           <h2 className="text-2xl font-bold mb-4">Your order</h2>
-          <DonationBox
-            selectedDonation={selectedDonations}
-            updateSelectedDonation={updateSelectedDonation}
-            donationProps={mainDonation}
-          />
           {TIP_ENABLED && (
             <DonationBox
               selectedDonation={selectedTip}
@@ -140,6 +135,11 @@ function Checkout({ show, updateShow, productsList, handleDeleteCart, onCloseBut
               otherId="tip-other"
             />
           )}
+          <DonationBox
+            selectedDonation={selectedDonations}
+            updateSelectedDonation={updateSelectedDonation}
+            donationProps={mainDonation}
+          />
           <OrderDetailsTable
             orderDetails={
               [

@@ -142,19 +142,19 @@ export default function MobileCheckoutSheet({ show, onClose, productsList, handl
             <p className="text-center text-brand-warm-gray py-10">Loading…</p>
           ) : (
             <>
+                {TIP_ENABLED && (
+                  <DonationBox
+                    selectedDonation={selectedTip}
+                    updateSelectedDonation={updateSelectedTip}
+                    donationProps={endofyearDonation}
+                    otherId="tip-other"
+                  />
+                )}
               <DonationBox
                 selectedDonation={selectedDonations}
                 updateSelectedDonation={updateSelectedDonation}
                 donationProps={mainDonation}
               />
-              {TIP_ENABLED && (
-                <DonationBox
-                  selectedDonation={selectedTip}
-                  updateSelectedDonation={updateSelectedTip}
-                  donationProps={endofyearDonation}
-                  otherId="tip-other"
-                />
-              )}
               <OrderDetailsTable
                 orderDetails={[
                   { label: "Subtotal", value: orderSubtotal },
